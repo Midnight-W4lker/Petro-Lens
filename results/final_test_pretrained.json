@@ -1,0 +1,6 @@
+{"split": "test FY2025", "n_questions": 130, "n_chunks": 799, "source": "PetroLens Space, lab endpoint 'test' (pplret.evaluate harness), 19 Dec 2026",
+ "rows": [
+  {"system": "BM25", "Recall@1": 0.6462, "Recall@5": 0.9077, "Recall@10": 0.9385, "MRR@10": 0.7507, "nDCG@10": 0.7774},
+  {"system": "bge-base, as is", "Recall@1": 0.4692, "Recall@5": 0.8, "Recall@10": 0.9077, "MRR@10": 0.6146, "nDCG@10": 0.6502},
+  {"system": "RRF(BM25 + bge as is) -> MiniLM as is", "Recall@1": 0.6154, "Recall@5": 0.9154, "Recall@10": 0.9538, "MRR@10": 0.7527, "nDCG@10": 0.7704}],
+ "mrr_by_type": {"BM25":{"accounting":0.816,"definition":0.75,"entity":0.855,"event":0.5,"financial":0.623,"governance":0.75,"hr":1,"legal":0.69,"numeric":0.774,"operations":0.593,"policy":0.852,"risk":0.833,"strategy":0.867,"technology":0.75},"bge-base, as is":{"accounting":0.804,"definition":0.522,"entity":0.52,"event":0.321,"financial":0.606,"governance":0.833,"hr":0.667,"legal":0.672,"numeric":0.582,"operations":0.447,"policy":0.556,"risk":0.5,"strategy":0.725,"technology":0.5},"RRF(BM25 + bge as is) -> MiniLM as is":{"accounting":0.894,"definition":0.639,"entity":0.76,"event":0.571,"financial":0.723,"governance":0.795,"hr":0.833,"legal":0.7,"numeric":0.683,"operations":0.764,"policy":0.704,"risk":0.833,"strategy":0.8,"technology":0.75}}}
