@@ -163,9 +163,14 @@ def reader():
     return _QA["qa"]
 
 
-def extract(question, context, max_len=40):
-    """Best answer span in one passage: argmax of start_logit + end_logit over valid spans.
-    Score = softmax probability of that span vs. all spans incl. 'no answer' ([CLS])."""
+QUANT = re.compile(r"\b(how (much|many|long|big|large)|what (was|is|were|are) the (amount|value|total|number|rate|ratio|percentage|price|cost|revenue|profit|production|sales|dividend|eps|earnings)|"
+                   r"amount|total|number of|percentage|ratio|revenue|profit|sales|production|dividend|eps|earnings|capex|expenditure|cost|price|rs\b|pkr|billion|million)",
+                   re.I)
+HAS_NUM = re.compile(r"\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|twenty|thirty|forty|fifty|hundred|thousand|million|billion|half|double|twice)\b", re.I)
+
+
+def spans(question, context, max_len=40, k=20):
+    """Candidate answer spans in one passage, best first: (score_vs_no_answer, start_char, end_char)."""
     import torch
     tok, model = reader()
     enc = tok(question, context, truncation="only_second", max_length=384, return_offsets_mapping=True,
@@ -177,41 +182,70 @@ def extract(question, context, max_len=40):
     st, en = out.start_logits[0], out.end_logits[0]
     ctx = [i for i, sid in enumerate(seq) if sid == 1]
     if not ctx:
-        return {"answer": "", "score": 0.0, "start": 0, "end": 0}
-    top_s = sorted(ctx, key=lambda i: -st[i].item())[:20]
-    top_e = sorted(ctx, key=lambda i: -en[i].item())[:20]
-    best, best_val = None, -1e9
+        return []
+    null = (st[0] + en[0]).item()
+    top_s = sorted(ctx, key=lambda i: -st[i].item())[:k]
+    top_e = sorted(ctx, key=lambda i: -en[i].item())[:k]
+    cands = []
     for i in top_s:
         for j in top_e:
-            if i <= j < i + max_len and st[i] + en[j] > best_val:
-                best, best_val = (i, j), (st[i] + en[j]).item()
-    null = (st[0] + en[0]).item()
-    if best is None:
+            if i <= j < i + max_len:
+                a, b = offsets[i][0], offsets[j][1]
+                cands.append((float(torch.sigmoid(st[i] + en[j] - null)), a, b))
+    cands.sort(key=lambda c: -c[0])
+    return cands
+
+
+def extract(question, context, max_len=40):
+    c = spans(question, context, max_len)
+    if not c:
         return {"answer": "", "score": 0.0, "start": 0, "end": 0}
-    score = float(torch.sigmoid(torch.tensor(best_val - null)))   # confidence vs. 'no answer'
-    a, b = offsets[best[0]][0], offsets[best[1]][1]
-    return {"answer": context[a:b], "score": score, "start": a, "end": b}
+    sc, a, b = c[0]
+    return {"answer": context[a:b], "score": sc, "start": a, "end": b}
 
 
 def read_answer(query, idx):
-    """Run the reader over the top 3 retrieved passages; keep the most confident span."""
-    best = None
-    for rank, i in enumerate(idx[:3], 1):
+    """Reader over the top 5 retrieved passages. For quantitative questions (how much / how many /
+    profit / revenue ...), prefer the most confident span that contains a figure."""
+    quant = bool(QUANT.search(query))
+    pool = []
+    for rank, i in enumerate(idx[:5], 1):
         c = CHUNKS[i]
-        out = extract(query, c["text"])
-        if out["answer"].strip() and (best is None or out["score"] > best["score"]):
-            best = {**out, "rank": rank, "chunk": c}
-    if not best or best["score"] < 0.2:
+        for sc, a, b in spans(query, c["text"])[:15]:
+            pool.append({"score": sc * (1.0 - 0.04 * (rank - 1)), "raw": sc, "start": a, "end": b, "rank": rank, "chunk": c,
+                         "answer": c["text"][a:b].strip()})
+    if not pool:
         return "#### 💬 Answer\n\nNo confident answer in the top passages; read the passages below."
-    c = best["chunk"]
-    t = c["text"]
+    pool.sort(key=lambda x: -x["score"])
+    best = pool[0]
+    if quant:
+        numeric = [x for x in pool if HAS_NUM.search(x["answer"]) and x["raw"] >= 0.02]
+        if numeric:
+            best = numeric[0]
+    if best["raw"] < 0.02 or not best["answer"]:
+        return "#### 💬 Answer\n\nNo confident answer in the top passages; read the passages below."
+    c, t = best["chunk"], best["chunk"]["text"]
     s0, e0 = best["start"], best["end"]
-    a, b = max(0, t.rfind(". ", 0, s0) + 2 if t.rfind(". ", 0, s0) >= 0 else 0), t.find(". ", e0)
-    sentence = t[a:(b + 1 if b > 0 else len(t))].strip()
-    sentence = sentence.replace(t[s0:e0], f"**{t[s0:e0]}**", 1)
-    return (f"#### 💬 Answer: {best['answer'].strip()}\n\n> {sentence}\n\n"
+    left = max(t.rfind(". ", 0, s0), t.rfind(" | ", 0, s0))
+    a = left + 2 if left >= 0 else 0
+    a = max(a, s0 - 220)
+    b = t.find(". ", e0)
+    b = min(b + 1 if b > 0 else len(t), e0 + 220)
+    sentence = (("…" if a > 0 else "") + t[a:s0] + f"**{t[s0:e0]}**" + t[e0:b] + ("…" if b < len(t) else "")).strip()
+    others = []
+    if quant:
+        for x in pool:
+            if x is best or not HAS_NUM.search(x["answer"]) or x["raw"] < 0.02:
+                continue
+            tag = f"{x['answer']} (FY{x['chunk']['year']} p.{x['chunk']['page']})"
+            if x["answer"] != best["answer"] and tag not in others:
+                others.append(tag)
+            if len(others) == 3:
+                break
+    more = ("\n\n<small>Other figures found: " + " · ".join(others) + "</small>") if others else ""
+    return (f"#### 💬 Answer: {best['answer']}\n\n> {sentence}\n\n"
             f"<small>Source: PPL Annual Report FY{c['year']}, page {c['page']} · passage #{best['rank']} · "
-            f"reader confidence {best['score']:.2f} ({READER.split('/')[-1]})</small>")
+            f"reader confidence {best['raw']:.2f} ({READER.split('/')[-1]})</small>{more}")
 
 
 def _warm():
