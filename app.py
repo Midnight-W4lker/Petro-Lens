@@ -335,17 +335,18 @@ def _summ(log):
             "steps": len(log["train_loss"]), "final_loss": round(log["train_loss"][-1]["loss"], 4) if log["train_loss"] else None}
 
 
-def _bi_run(lr, epochs, hard_negs, out):
+def _bi_run(lr, epochs, hard_negs, out, max_pairs=0, max_len=256):
     from pplret import train_biencoder
     return train_biencoder.main(["--model", BASE_BI, "--out", str(out), "--epochs", str(epochs), "--lr", str(lr),
-                                 "--hard-negs", str(hard_negs), "--batch", "32", "--max-len", "256",
-                                 "--run-name", Path(out).name, "--log-every", "5"])
+                                 "--hard-negs", str(hard_negs), "--batch", "32", "--max-len", str(max_len),
+                                 "--max-pairs", str(max_pairs), "--run-name", Path(out).name, "--log-every", "2"])
 
 
-def _ce_run(lr, epochs):
+def _ce_run(lr, epochs, max_pairs=0, max_len=384):
     from pplret import train_reranker
     return train_reranker.main(["--model", BASE_CE, "--out", str(FT_CE), "--epochs", str(epochs), "--lr", str(lr),
-                                "--negs", "3", "--batch", "16", "--run-name", "reranker-ppl", "--log-every", "25"])
+                                "--negs", "3", "--batch", "16", "--max-len", str(max_len), "--max-pairs", str(max_pairs),
+                                "--run-name", "reranker-ppl", "--log-every", "10"])
 
 
 _GPU_FN = {"bi": GPU(240)(_bi_run), "ce": GPU(240)(_ce_run), "test": GPU(180)(_test_table)}
@@ -367,12 +368,12 @@ def gpu_then_cpu(key, *args):
             torch.cuda.is_available = real
 
 
-def _bi(lr, epochs, hard_negs, out):
-    return gpu_then_cpu("bi", lr, epochs, hard_negs, out)
+def _bi(lr, epochs, hard_negs, out, max_pairs=0, max_len=256):
+    return gpu_then_cpu("bi", lr, epochs, hard_negs, out, max_pairs, max_len)
 
 
-def _ce(lr, epochs):
-    return gpu_then_cpu("ce", lr, epochs)
+def _ce(lr, epochs, max_pairs=0, max_len=384):
+    return gpu_then_cpu("ce", lr, epochs, max_pairs, max_len)
 
 
 def _test():
@@ -380,16 +381,18 @@ def _test():
 
 
 def lab(cmd):
-    """cmd examples: 'bi 2e-5 2 1' (lr epochs hard_negs), 'bi_hn0 2e-5 2', 'ce 2e-5 2', 'test', 'status'."""
+    """cmd: 'bi LR EPOCHS HARD_NEGS [MAX_PAIRS MAX_LEN]', 'ce LR EPOCHS [MAX_PAIRS MAX_LEN]', 'test', 'status'."""
     try:
         parts = (cmd or "status").split()
         if parts[0] == "bi":
             lr, ep, hn = float(parts[1]), int(parts[2]), int(parts[3])
-            res = _summ(_bi(lr, ep, hn, FT_BI))
+            mp, ml = (int(parts[4]), int(parts[5])) if len(parts) > 5 else (0, 256)
+            res = _summ(_bi(lr, ep, hn, FT_BI, mp, ml))
         elif parts[0] == "bi_hn0":
             res = _summ(_bi(float(parts[1]), int(parts[2]), 0, ROOT / "models" / "bge-ppl-hn0"))
         elif parts[0] == "ce":
-            res = _summ(_ce(float(parts[1]), int(parts[2])))
+            mp, ml = (int(parts[3]), int(parts[4])) if len(parts) > 4 else (0, 384)
+            res = _summ(_ce(float(parts[1]), int(parts[2]), mp, ml))
         elif parts[0] == "embed":          # build (or load) the corpus embeddings and return them for shipping
             import base64
             bi, _ = current_models(parts[1:2] != ["base"])
