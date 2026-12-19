@@ -358,7 +358,13 @@ def gpu_then_cpu(key, *args):
         return _GPU_FN[key](*args)
     except Exception as e:  # noqa: BLE001
         print(f"{key}: GPU unavailable ({type(e).__name__}: {str(e)[:120]}); running on CPU", flush=True)
-        return _CPU_FN[key](*args)
+        import torch
+        real = torch.cuda.is_available
+        torch.cuda.is_available = lambda: False   # ZeroGPU reports CUDA outside a GPU call; force the CPU path
+        try:
+            return _CPU_FN[key](*args)
+        finally:
+            torch.cuda.is_available = real
 
 
 def _bi(lr, epochs, hard_negs, out):
