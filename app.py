@@ -106,10 +106,12 @@ def encode(name, texts, device="cpu", batch=64):
     return np.vstack(out)
 
 
-@GPU(120)
-def encode_gpu(name, texts):
+def _encode_dev(name, texts):
     import torch
     return encode(name, texts, "cuda" if torch.cuda.is_available() else "cpu")
+
+
+encode_gpu = GPU(60)(_encode_dev)
 
 
 def emb_path(name):
@@ -329,24 +331,42 @@ def _summ(log):
             "steps": len(log["train_loss"]), "final_loss": round(log["train_loss"][-1]["loss"], 4) if log["train_loss"] else None}
 
 
-@GPU(240)
-def _bi(lr, epochs, hard_negs, out):
+def _bi_run(lr, epochs, hard_negs, out):
     from pplret import train_biencoder
     return train_biencoder.main(["--model", BASE_BI, "--out", str(out), "--epochs", str(epochs), "--lr", str(lr),
                                  "--hard-negs", str(hard_negs), "--batch", "32", "--max-len", "256",
-                                 "--run-name", Path(out).name, "--log-every", "20"])
+                                 "--run-name", Path(out).name, "--log-every", "5"])
 
 
-@GPU(240)
-def _ce(lr, epochs):
+def _ce_run(lr, epochs):
     from pplret import train_reranker
     return train_reranker.main(["--model", BASE_CE, "--out", str(FT_CE), "--epochs", str(epochs), "--lr", str(lr),
-                                "--negs", "3", "--batch", "16", "--run-name", "reranker-ppl", "--log-every", "50"])
+                                "--negs", "3", "--batch", "16", "--run-name", "reranker-ppl", "--log-every", "25"])
 
 
-@GPU(180)
+_GPU_FN = {"bi": GPU(240)(_bi_run), "ce": GPU(240)(_ce_run), "test": GPU(180)(_test_table)}
+_CPU_FN = {"bi": _bi_run, "ce": _ce_run, "test": _test_table}
+
+
+def gpu_then_cpu(key, *args):
+    """Try the free ZeroGPU first; when there is no GPU or the quota is used up, run the same code on CPU."""
+    try:
+        return _GPU_FN[key](*args)
+    except Exception as e:  # noqa: BLE001
+        print(f"{key}: GPU unavailable ({type(e).__name__}: {str(e)[:120]}); running on CPU", flush=True)
+        return _CPU_FN[key](*args)
+
+
+def _bi(lr, epochs, hard_negs, out):
+    return gpu_then_cpu("bi", lr, epochs, hard_negs, out)
+
+
+def _ce(lr, epochs):
+    return gpu_then_cpu("ce", lr, epochs)
+
+
 def _test():
-    return _test_table()
+    return gpu_then_cpu("test")
 
 
 def lab(cmd):
