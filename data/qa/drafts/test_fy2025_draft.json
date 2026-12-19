@@ -1,0 +1,1045 @@
+[
+ [
+  "2025_p010_c00",
+  "Which regional accountants' body gave PPL a silver award for its 2023 annual report?",
+  [
+   "Silver Award from the South Asian Federation of Accountants",
+   "Silver Award in the category of Public Sector Entities by the South Asian Federation of Accountants"
+  ],
+  "entity"
+ ],
+ [
+  "2025_p013_c03",
+  "What was PPL's collection ratio in FY 2025 compared with FY 2024?",
+  [
+   "collection ratio rising to 91% from 81% in FY 2024"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p014_c02",
+  "How much did PPL pay as Lease Extension Bonus after the MoA on the Sui lease?",
+  [
+   "payment of Rs. 50 billion against the Lease Extension Bonus"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p014_c02",
+  "How much money did PPL recover through the Block-8 Iraq settlement?",
+  [
+   "USD 6 million were received from Iraq",
+   "USD 6 million settlement with Midland Oil Company"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p014_c07",
+  "Who took over as CEO and Managing Director after Imran Abbasy's tenure ended?",
+  [
+   "appointment of Mr. Sikandar Ali Memon"
+  ],
+  "entity"
+ ],
+ [
+  "2025_p015_c03",
+  "Which mining joint venture is driving the barite, lead and zinc project?",
+  [
+   "Our joint venture, Bolan Mining Enterprises (BME)"
+  ],
+  "entity"
+ ],
+ [
+  "2025_p017_c01",
+  "What does the code of conduct say about staff accepting or offering bribes?",
+  [
+   "No member of staff must give or receive bribes"
+  ],
+  "policy"
+ ],
+ [
+  "2025_p017_c05",
+  "Which law on harassment of women at work does PPL comply with?",
+  [
+   "Harassment of Women at Workplace Act 2010"
+  ],
+  "policy"
+ ],
+ [
+  "2025_p018_c03",
+  "What is PPL's position on workers' right to unionise and bargain collectively?",
+  [
+   "We acknowledge and respect rights to freedom of association and collective bargaining"
+  ],
+  "policy"
+ ],
+ [
+  "2025_p021_c00",
+  "Which bank did director Abid Sattar previously run as President and CEO?",
+  [
+   "President and Chief Executive Officer of Askari Bank Limited"
+  ],
+  "entity"
+ ],
+ [
+  "2025_p022_c00",
+  "How much oil and gas industry experience does Mian Imtiazuddin have?",
+  [
+   "nearly 50 years of multi-dimensional experience in the oil and gas industry"
+  ],
+  "entity"
+ ],
+ [
+  "2025_p022_c04",
+  "When did Zafar Abbas join the Board of Directors?",
+  [
+   "Mr. Zafar Abbas was appointed as a member of the Board of Directors on May 13, 2025"
+  ],
+  "entity"
+ ],
+ [
+  "2025_p024_c01",
+  "How often does the Strategy and Finance Committee review performance against the annual strategic plan?",
+  [
+   "Key Performance Indicators (KPIs) on a quarterly basis"
+  ],
+  "policy"
+ ],
+ [
+  "2025_p025_c01",
+  "How many times did the Board Enterprise Risk Committee meet this year?",
+  [
+   "Two meetings of the Board Enterprise Risk Committee were held during the year"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p025_c01",
+  "Which procurement regulations must the Board Procurement Committee ensure compliance with?",
+  [
+   "Public Procurement Regulatory Authority (PPRA) Rules"
+  ],
+  "policy"
+ ],
+ [
+  "2025_p026_c04",
+  "Did the Board ESG Committee hold any meeting during the year?",
+  [
+   "No meeting of the Board Environment, Social & Governance Committee was held during the year"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p029_c02",
+  "Which reporting framework was the 2025 annual report prepared in line with?",
+  [
+   "<IR> Framework issued by the IFRS Foundation"
+  ],
+  "policy"
+ ],
+ [
+  "2025_p034_c03",
+  "What are the strategic pillars behind PPL's corporate strategy?",
+  [
+   "ARREST PRODUCTION DECLINE INCREASE RESERVES BASE SUPERIOR SHAREHOLDERS' RETURN"
+  ],
+  "strategy"
+ ],
+ [
+  "2025_p036_c00",
+  "What does the new tulip logo represent?",
+  [
+   "THE TULIP INSPIRED LOGO SYMBOLIZES NEW BEGINNINGS"
+  ],
+  "strategy"
+ ],
+ [
+  "2025_p038_c00",
+  "Why did earnings per share drop in 2024-25?",
+  [
+   "Decline in EPS is mainly due to curtailment on SNGPL's network & decrease in international crude oil price"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p041_c00",
+  "Which companies are PPL's wholly owned subsidiaries?",
+  [
+   "three wholly owned subsidiaries by the names of PPL Europe E&P Limited (PPLE), PPL Asia E&P B.V. (PPLA)"
+  ],
+  "entity"
+ ],
+ [
+  "2025_p041_c05",
+  "Which new exploration blocks was PPL provisionally awarded in the 2025 bid round?",
+  [
+   "Kalat South as Operator and Ziarat North as Joint Venture partner"
+  ],
+  "operations"
+ ],
+ [
+  "2025_p041_c05",
+  "How many line km of 2D seismic were shot in PPL-operated areas?",
+  [
+   "67 line km of 2D seismic data was acquired in PPL-operated areas"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p042_c03",
+  "For how many years in a row has PPL won the Corporate Philanthropy Award?",
+  [
+   "Corporate Philanthropy Award for the 19th consecutive year",
+   "Corporate Philanthropy Award for 19th consecutive year"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p043_c01",
+  "What was PPL's average daily gas production during the year?",
+  [
+   "~561 MMscfd of gas"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p043_c01",
+  "How many development wells were drilled in FY 2025?",
+  [
+   "The Company drilled four development wells during the year"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p044_c00",
+  "When is the Reko Diq copper-gold mine expected to start producing?",
+  [
+   "targeted commencement of production in FY 2028-29"
+  ],
+  "operations"
+ ],
+ [
+  "2025_p044_c00",
+  "Why has the Yemen block been under force majeure?",
+  [
+   "Force Majeure since April 2015 due to the adverse security situation in Yemen"
+  ],
+  "operations"
+ ],
+ [
+  "2025_p044_c05",
+  "When is financial close for Reko Diq project financing expected?",
+  [
+   "project financing is in the final stages with financial close expected in 2025"
+  ],
+  "operations"
+ ],
+ [
+  "2025_p045_c02",
+  "Is PPL publishing a standalone sustainability report this year?",
+  [
+   "for the first time, the Company is issuing a separate Sustainability Report 2024-25"
+  ],
+  "strategy"
+ ],
+ [
+  "2025_p046_c02",
+  "By what percentage did profit after tax fall versus last year?",
+  [
+   "Profit after tax and profit before tax decreased by approximately 19% and 13%"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p046_c02",
+  "What average rupee-dollar exchange rate applied in the current year?",
+  [
+   "average exchange rate for the current year was Rs 279"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p050_c00",
+  "How much did PPL spend on corporate social responsibility in 2024-25?",
+  [
+   "PPL spent Rs. 4.65 billion on CSR initiatives"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p050_c00",
+  "What minimum share of pre-tax profit has the Board earmarked for CSR?",
+  [
+   "minimum allocation of 1.5% of annual pre-tax profit towards CSR"
+  ],
+  "policy"
+ ],
+ [
+  "2025_p051_c00",
+  "Why was the Business Excellence Department set up?",
+  [
+   "The department has been established to promote structured thinking, strengthen performance discipline"
+  ],
+  "strategy"
+ ],
+ [
+  "2025_p051_c04",
+  "What was the make-up of the Board at year-end by director type?",
+  [
+   "the Board consisted of five independent directors, four non-executive directors, and the Chief Executive Officer"
+  ],
+  "governance"
+ ],
+ [
+  "2025_p051_c04",
+  "How many casual vacancies arose on the Board during the year?",
+  [
+   "the Board experienced three casual vacancies"
+  ],
+  "governance"
+ ],
+ [
+  "2025_p052_c01",
+  "When must directors declare a conflict of interest on an agenda item?",
+  [
+   "at the start of every meeting"
+  ],
+  "governance"
+ ],
+ [
+  "2025_p052_c05",
+  "How many shareholders contacted the registrar to fix bank mandates and IBAN details for unpaid dividends?",
+  [
+   "644 shareholders approached the Company's Share Registrars to update their bank mandates"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p053_c03",
+  "Where in the annual report can I find six years of key operating and financial data?",
+  [
+   "Key operating and financial data for the last six years is given in the \"Six Years' Summary\" section"
+  ],
+  "governance"
+ ],
+ [
+  "2025_p054_c02",
+  "Who replaced Momin Agha on the Board after year-end?",
+  [
+   "Mr. Imran Ahmed, Director General (Oil), Ministry of Energy, Petroleum Division has been appointed as director"
+  ],
+  "entity"
+ ],
+ [
+  "2025_p054_c02",
+  "Why did PPL hold an extraordinary general meeting on 10 September 2025?",
+  [
+   "on 10th September 2025, the Company held an Extraordinary General Meeting to obtain shareholders' approval"
+  ],
+  "governance"
+ ],
+ [
+  "2025_p056_c00",
+  "Where and when was the Future Minerals Forum 2025 held?",
+  [
+   "Future Minerals Forum 2025 held between January 14-16, 2025, at Riyadh"
+  ],
+  "event"
+ ],
+ [
+  "2025_p060_c00",
+  "Which fields does PPL itself operate as producing assets?",
+  [
+   "nine producing assets - Sui, Kandhkot, Adhi, Dhok Sultan, Mazarani, Chachar, Hala, Gambat South, and Shah Bandar"
+  ],
+  "operations"
+ ],
+ [
+  "2025_p060_c00",
+  "What was the average production of the Sui field and how much did it fall?",
+  [
+   "The average production from Sui field during the year stood at 237 MMscfd, reflecting a 14% decline"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p061_c03",
+  "When did the Mazarani field's development and production lease expire?",
+  [
+   "The D&PL of Mazarani field has expired on August 31st, 2025"
+  ],
+  "operations"
+ ],
+ [
+  "2025_p061_c03",
+  "What is the oil output of the Dhok Sultan oil handling facility?",
+  [
+   "Dhok Sultan Oil Handling Facility is operating at an average production rate of ~1,112 bpd of oil"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p063_c02",
+  "Why did the JV partners decide not to re-enter the Bela West X-1 well?",
+  [
+   "JV partners decided not to re-enter Bela West X-1 due to technical and cost concerns"
+  ],
+  "operations"
+ ],
+ [
+  "2025_p064_c01",
+  "What happened with the Sabzkani-1 exploration well in the Suleiman block?",
+  [
+   "Drilling of first exploration well Sabzkani-1 completed, and the well was P&A"
+  ],
+  "operations"
+ ],
+ [
+  "2025_p067_c00",
+  "What share of the confirmed graduate trainees were women?",
+  [
+   "22 Graduate Trainees were confirmed as permanent employees, with 18% being female"
+  ],
+  "hr"
+ ],
+ [
+  "2025_p067_c00",
+  "How much did the employee engagement index improve in the latest survey?",
+  [
+   "15% rise in the Employee Engagement Index"
+  ],
+  "hr"
+ ],
+ [
+  "2025_p070_c02",
+  "Which ISO certifications does the QHSE management system cover?",
+  [
+   "ISO 9001,14001 & 45001 CERTIFICATIONS"
+  ],
+  "policy"
+ ],
+ [
+  "2025_p071_c04",
+  "What leadership initiative was launched at Gambat South to improve safety culture?",
+  [
+   "PPL Gambat South launched a Felt Leadership Program"
+  ],
+  "operations"
+ ],
+ [
+  "2025_p073_c00",
+  "Which reporting standards was PPL's first ESG report aligned with?",
+  [
+   "Global Reporting Initiative (GRI) Standards, the Sustainability Accounting Standards Board (SASB)"
+  ],
+  "strategy"
+ ],
+ [
+  "2025_p074_c03",
+  "How many patients did the PPL Public Welfare Hospital in Sui benefit?",
+  [
+   "benefitting over 150,000 local patients"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p076_c02",
+  "How many trees did PPL plant in 2025?",
+  [
+   "PPL planted over 18,630 trees, including 14,000 fruit-bearing species"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p076_c02",
+  "How much water does PPL supply daily to Sui Town residents?",
+  [
+   "delivers 2 million gallons of water daily to residents of Sui Town"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p077_c01",
+  "How is PPL using machine learning in its technical operations?",
+  [
+   "deployment of ML models for seismic data processing, improving reservoir simulation capability"
+  ],
+  "technology"
+ ],
+ [
+  "2025_p077_c01",
+  "What framework was used for the breach and attack simulation in the cybersecurity assessment?",
+  [
+   "Breach & Attack Simulation based on the MITRE Framework"
+  ],
+  "technology"
+ ],
+ [
+  "2025_p078_c01",
+  "How frequently is the company's risk appetite tested?",
+  [
+   "Biannual testing of risk appetite was conducted for PPL, its subsidiaries, and joint ventures"
+  ],
+  "risk"
+ ],
+ [
+  "2025_p079_c01",
+  "How many discoveries were made in operated and partner-operated areas?",
+  [
+   "two discoveries in operated and six in partner-operated areas"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p080_c01",
+  "How much extra gas did production enhancement jobs add in FY 2024-25?",
+  [
+   "production enhancement jobs contributed an incremental 19 MMscfd"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p081_c02",
+  "Which agreement did PIOL sign with ADNOC for the Abu Dhabi block?",
+  [
+   "PIOL, PPL's associate company, entered into the Production Concession Agreement with ADNOC for Offshore Block 5"
+  ],
+  "operations"
+ ],
+ [
+  "2025_p085_c02",
+  "Does seasonality affect PPL's sales?",
+  [
+   "Seasonality does not have a significant impact on the Company's sales"
+  ],
+  "risk"
+ ],
+ [
+  "2025_p088_c03",
+  "What were debtor days this year compared with last year?",
+  [
+   "debtor days have increased to 786 days from 649 in the previous year"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p089_c03",
+  "What share of revenue came from the non-E&P business?",
+  [
+   "the contribution of the non-E&P business to the Company's revenue improved to 1.1% from 0.7%"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p091_c00",
+  "What government shareholding percentage is used in the value-addition calculation?",
+  [
+   "the GoP's share is taken as 67.51% for this calculation"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p092_c02",
+  "How are probable reserves defined?",
+  [
+   "The incremental quantity i.e., difference between 2P and proved reserves (1P) are termed as probable reserves"
+  ],
+  "definition"
+ ],
+ [
+  "2025_p094_c00",
+  "Why is there no female director on PPL's Board?",
+  [
+   "The nomination of a new female director by the majority shareholder is pending since the sad demise of Ms. Khurshid Bhaimia"
+  ],
+  "governance"
+ ],
+ [
+  "2025_p096_c01",
+  "How many days in advance must Board meeting notices be circulated?",
+  [
+   "circulated at least seven days before the meetings"
+  ],
+  "governance"
+ ],
+ [
+  "2025_p097_c04",
+  "When was the casual vacancy left by Ms. Khurshid Bhaimia's death created?",
+  [
+   "One casual vacancy that occurred on the Board on 13th October 2024 due to the demise of Ms. Khurshid Bhaimia"
+  ],
+  "governance"
+ ],
+ [
+  "2025_p100_c03",
+  "How many whistle-blowing complaints were received in FY 2025?",
+  [
+   "No complaints were received under PPL's Whistle Blowing Policy during FY ended 2025"
+  ],
+  "governance"
+ ],
+ [
+  "2025_p100_c03",
+  "How many complaints did the Internal Audit department investigate?",
+  [
+   "18 complaints were received and investigated by Internal Audit department"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p100_c07",
+  "Who does the Head of Internal Audit report to?",
+  [
+   "reports functionally to the BAC, with administrative reporting to the CEO"
+  ],
+  "governance"
+ ],
+ [
+  "2025_p101_c03",
+  "Which audit firm offered itself for reappointment as external auditor for FY 2026?",
+  [
+   "M/s. KPMG Taseer Hadi & Co., Chartered Accountants, offered themselves for re-appointment"
+  ],
+  "entity"
+ ],
+ [
+  "2025_p101_c03",
+  "How many times did the Board Audit Committee meet the external auditors?",
+  [
+   "The BAC met two (02) times with the External Auditors during the year"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p109_c05",
+  "What exact amount of lease extension bonus did the company pay under the Sui D&PL and PCA?",
+  [
+   "the Company has paid lease extension bonus amounting to Rs 50,490 million"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p109_c05",
+  "Who now holds the government's shareholding in PPL under the 2023 sovereign wealth fund law?",
+  [
+   "the GoP's shareholding in the Company has been transferred, by operation of law, to the Pakistan Sovereign Wealth Fund (PSWF)"
+  ],
+  "entity"
+ ],
+ [
+  "2025_p110_c03",
+  "What does the IAS 21 Lack of Exchangeability amendment clarify?",
+  [
+   "when a currency is exchangeable into another currency; and - how a company estimates a spot rate when a currency lacks exchangeability"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p112_c04",
+  "When does development and production activity begin under PPL's accounting judgments?",
+  [
+   "Development and production activities commence after project sanctioning by the appropriate level of management"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p113_c00",
+  "What real discount rate was used to measure the decommissioning provision this year?",
+  [
+   "real discount rate of 3.89% (2024: 4.45%) per annum"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p113_c05",
+  "Until when has SECP deferred the expected credit loss model for receivables due from the government?",
+  [
+   "deferred applicability of ECL model in respect of financial assets due directly / ultimately from the Government of Pakistan (GoP) for the financial years ending on or before December 31, 2025"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p114_c06",
+  "Which accounting method does PPL use for exploration and evaluation costs?",
+  [
+   "The Company applies the \"Successful Efforts\" method of accounting for Exploration and Evaluation (E&E) costs"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p114_c06",
+  "Are seismic acquisition and geological study costs capitalised or expensed?",
+  [
+   "seismic acquisition and data processing, geological and geophysical activities are charged to profit or loss as exploration expenditure"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p116_c00",
+  "How are stores and spares valued?",
+  [
+   "Stores and spares are valued at weighted average cost less impairment loss"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p116_c05",
+  "What is the difference between 12-month and lifetime expected credit loss?",
+  [
+   "default events that are possible within the next 12-months (a 12-month ECL)"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p117_c01",
+  "Over what period is the outflow to settle decommissioning obligations expected?",
+  [
+   "the expected outflow of economic resources to settle this obligation is up to next twenty-two years"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p117_c06",
+  "Why has ECL not been recognised on amounts owed by SNGPL, SSGCL and GENCO-II?",
+  [
+   "In accordance with the exemption granted by SECP, ECL has not been recognised on such financial assets due directly / ultimately from GoP"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p118_c03",
+  "Which actuarial method is used to value the employee benefit plans?",
+  [
+   "'Projected Unit Credit Actuarial Cost Method'"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p119_c01",
+  "When does the company recognise interest on late payments from customers?",
+  [
+   "The Company recognises interest, if any, on delayed payments from customers on receipt basis"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p122_c00",
+  "Where is PPL's head office located?",
+  [
+   "Head Office 1 P.I.D.C. House Dr. Ziauddin Ahmed Road"
+  ],
+  "entity"
+ ],
+ [
+  "2025_p123_c02",
+  "How large is Offshore Block 5 and where is it located?",
+  [
+   "Offshore Block 5 covers an area of 6,223 square kilometers and is located 100 kilometers north-east of the Emirate of Abu Dhabi"
+  ],
+  "operations"
+ ],
+ [
+  "2025_p123_c02",
+  "Which companies make up the PIOL consortium with PPL?",
+  [
+   "Oil and Gas Development Company Limited (OGDCL), Mari Energies Limited (MEL) and Government Holdings (Private) Limited (GHPL)"
+  ],
+  "entity"
+ ],
+ [
+  "2025_p124_c02",
+  "How large was the standby letter of credit placed for Yemen Block-29?",
+  [
+   "Standby Letter of Credit (the SBLC) amounting to USD 7.5 million"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p125_c01",
+  "When did the termination of the Yemen PSA due to force majeure take effect?",
+  [
+   "became effective after ninety days from the date of notice of termination i.e. September 19, 2016"
+  ],
+  "operations"
+ ],
+ [
+  "2025_p127_c02",
+  "How much terrorism insurance cover has the company bought internationally?",
+  [
+   "terrorism cover from the international market up to the limit of liability of USD 100 million"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p127_c02",
+  "Why does PPL keep an insurance reserve?",
+  [
+   "the Company has built-up an insurance reserve for self-insurance cover against these risks"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p129_c07",
+  "What total tax demand was raised by amended assessments for tax years 2003 to 2024?",
+  [
+   "raising an aggregate demand of Rs 83,018 million"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p130_c02",
+  "Why does PPL argue it should not pay WPPF to the Sindh Revenue Board?",
+  [
+   "being a trans-provincial entity, it falls under the ambit of the Companies Profit (Worker's Participation) Act, 1968"
+  ],
+  "legal"
+ ],
+ [
+  "2025_p130_c07",
+  "How much did SRB order PPL to deposit in the Sindh Workers' Welfare Fund?",
+  [
+   "requiring the Company to deposit Rs 2,061 million in SWWF account"
+  ],
+  "legal"
+ ],
+ [
+  "2025_p131_c07",
+  "What were the performance and advance payment guarantees encashed after the GPF-III contract was terminated?",
+  [
+   "encashed the performance guarantee and advance payment guarantee, amounting to Rs 998 million and Rs 288 million"
+  ],
+  "legal"
+ ],
+ [
+  "2025_p133_c00",
+  "Who appoints the trustees of the pension and gratuity funds?",
+  [
+   "The Company appoints the trustees. All trustees are employees of the Company"
+  ],
+  "hr"
+ ],
+ [
+  "2025_p135_c02",
+  "What is medical escalation risk in the retirement benefit plans?",
+  [
+   "Medical escalation risk - The risk that the cost of post-retirement medical benefits will increase"
+  ],
+  "definition"
+ ],
+ [
+  "2025_p136_c01",
+  "What was the company's aggregate final and income tax liability for the year?",
+  [
+   "The aggregate of final tax and income tax amounting to Rs 48,557.405 million"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p139_c00",
+  "How much of the trade debts is owed by the main gas and power customers?",
+  [
+   "which account for Rs 580,358 million of the trade debts as at June 30, 2025"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p140_c00",
+  "What is the aim of PPL's capital risk management?",
+  [
+   "Capital management aims to safeguard the Company's ability to operate as a going concern"
+  ],
+  "risk"
+ ],
+ [
+  "2025_p141_c00",
+  "At what prices are gas sales made to state controlled entities?",
+  [
+   "Gas sales are made to various state controlled entities, at prices notified by the GoP"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p142_c00",
+  "How many operating segments does PPL report?",
+  [
+   "the activities of the Company are organised into one operating segment"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p151_c02",
+  "Why is the provident fund trust company excluded from consolidation?",
+  [
+   "has exempted the Holding Company from consolidation of financial statements in respect of its investment in PPPFTC"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p152_c04",
+  "When can a company derecognise a trade payable before settlement under the electronic payment amendment?",
+  [
+   "The exception allows the company to derecognise its trade payable before the settlement date, when it uses an electronic payment system"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p153_c03",
+  "What do the IFRS amendments on renewable power purchase agreements cover?",
+  [
+   "The 'own-use' exemption for purchasers of electricity under such PPAs"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p156_c05",
+  "What is a cash generating unit in impairment testing?",
+  [
+   "CGUs are the smallest identifiable group of assets that generate cash inflows that are largely independent"
+  ],
+  "definition"
+ ],
+ [
+  "2025_p157_c01",
+  "How is an asset's recoverable amount defined?",
+  [
+   "An asset's recoverable amount is the higher of an asset's fair value less costs to sell and its value in use"
+  ],
+  "definition"
+ ],
+ [
+  "2025_p158_c08",
+  "Which ECL approach does the Group use for trade debts?",
+  [
+   "For trade debts, the Group applies a simplified approach where applicable in calculating ECL"
+  ],
+  "accounting"
+ ],
+ [
+  "2025_p160_c05",
+  "How is basic earnings per share calculated?",
+  [
+   "Basic EPS is calculated by dividing the profit or loss attributable to ordinary shareholders of the Holding Company by the weighted average number of ordinary shares"
+  ],
+  "definition"
+ ],
+ [
+  "2025_p165_c01",
+  "How many PMPL shares has the Holding Company subscribed in total?",
+  [
+   "The total shares subscribed by the Holding Company in PMPL now stand at 516,420,680"
+  ],
+  "numeric"
+ ],
+ [
+  "2025_p167_c01",
+  "How much did PPL recover from NAB against CNERGY's long-outstanding receivables?",
+  [
+   "received an amount of Rs 903.218 million from NAB against long outstanding receivables from CNERGY"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p168_c00",
+  "How did the government's shareholding fall to 67.51%?",
+  [
+   "Consequently, the shareholding of the GoP in the Holding Company reduced to 67.51%"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p168_c00",
+  "When did the government sell 15% of PPL through an IPO?",
+  [
+   "In July 2004, the GoP disinvested its shareholding, equivalent to 15% of the paid-up ordinary share capital"
+  ],
+  "event"
+ ],
+ [
+  "2025_p169_c00",
+  "What are the long-term vehicle loans from non-banking financial institutions used for?",
+  [
+   "These loans have been obtained to provide car facility to employees of the Holding Company"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p171_c02",
+  "On what basis did the Sindh High Court dispose of the SWWF suit?",
+  [
+   "The Honourable SHC relied on the Council of Common Interests (CCI) decision (CCI.14/1/2019)"
+  ],
+  "legal"
+ ],
+ [
+  "2025_p171_c06",
+  "What condition did the Supreme Court attach to arguing tax cases under the High Court's civil jurisdiction?",
+  [
+   "conditional to the payment of at least 50 percent of the tax calculated into the Government treasury"
+  ],
+  "legal"
+ ],
+ [
+  "2025_p172_c02",
+  "How much windfall levy on oil and condensate has been provided for up to June 2025?",
+  [
+   "which till June 30, 2025 amounts to Rs 36,305 million"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p172_c02",
+  "What would the windfall levy on oil and condensate amount to if fully applied?",
+  [
+   "The WLO, if also applicable on oil / condensate will amount to approximately Rs 54,371 million"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p181_c03",
+  "What was basic earnings per share in 2025 versus 2024?",
+  [
+   "2,720,973,109 33.06 115,477,465 (31) 115,477,434 2,720,973,109 42.44"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p184_c01",
+  "What does MMSCFD stand for?",
+  [
+   "MMSCFD Million Standard Cubic Feet Per Day"
+  ],
+  "definition"
+ ],
+ [
+  "2025_p187_c00",
+  "Who is PPL's share registrar for shareholder queries?",
+  [
+   "FAMCO SHARE REGISTRATION SERVICES (PRIVATE) LIMITED"
+  ],
+  "entity"
+ ],
+ [
+  "2025_p201_c00",
+  "What final cash dividend was proposed at the 74th AGM?",
+  [
+   "final cash dividend of Rs. 2.50 per share (25%) on Ordinary Shares"
+  ],
+  "financial"
+ ],
+ [
+  "2025_p201_c00",
+  "Who is the company secretary signing the AGM notice?",
+  [
+   "ALI JAFFAR COMPANY SECRETARY"
+  ],
+  "entity"
+ ],
+ [
+  "2025_p202_c00",
+  "How is withholding tax applied to shares held jointly?",
+  [
+   "Tax will be deducted in proportion to shareholding in joint names or joint accounts"
+  ],
+  "policy"
+ ]
+]

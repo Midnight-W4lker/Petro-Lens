@@ -1,0 +1,290 @@
+[
+ [
+  "2024_p008_c00",
+  "Which oil marketing company did PPL sign an MoU with for a greenfield refinery?",
+  [
+   "Signed a memorandum of understanding with Pakistan State Oil (PSO) to set up a stateof-the-art Greenfield Refinery Project"
+  ],
+  "event"
+ ],
+ [
+  "2024_p008_c00",
+  "Which PPL automation project won the ICAP Digital Technology Award?",
+  [
+   "Advanced Robotic Process Automation (RPA) initiative clinched first position"
+  ],
+  "technology"
+ ],
+ [
+  "2024_p013_c03",
+  "What is PPL's stance on corruption and bribery?",
+  [
+   "The Company has zero tolerance to all forms of corrupt practices including bribery"
+  ],
+  "policy"
+ ],
+ [
+  "2024_p017_c02",
+  "When did Momin Agha join PPL's Board?",
+  [
+   "Mr. Momin Agha joined Pakistan Petroleum Limited's Board of Directors on September 4, 2023"
+  ],
+  "entity"
+ ],
+ [
+  "2024_p023_c00",
+  "What products make up PPL's product portfolio?",
+  [
+   "product portfolio of the Company including Oil, Gas, LPG, Barytes & Iron Ore"
+  ],
+  "strategy"
+ ],
+ [
+  "2024_p031_c04",
+  "What collection ratio did PPL achieve in 2023-24?",
+  [
+   "collection ratio of 81% compared to 53% in the previous year"
+  ],
+  "numeric"
+ ],
+ [
+  "2024_p034_c03",
+  "What sales revenue did Bolan Mining Enterprises record in 2023-24?",
+  [
+   "BME achieved record sales revenue of PKR 3.9 billion for 2023-24"
+  ],
+  "financial"
+ ],
+ [
+  "2024_p038_c00",
+  "What happened with the Bolan West-1 exploration well?",
+  [
+   "Due to discouraging testing results, the well was plugged and suspended (P&S)"
+  ],
+  "operations"
+ ],
+ [
+  "2024_p041_c04",
+  "How many unsafe acts and conditions were reported through the QHSE software?",
+  [
+   "more than 1,450 unsafe acts and conditions"
+  ],
+  "numeric"
+ ],
+ [
+  "2024_p041_c04",
+  "What lost time injury frequency did the company record in 2023-24?",
+  [
+   "recorded Zero LTIF during the year"
+  ],
+  "numeric"
+ ],
+ [
+  "2024_p046_c05",
+  "How much did PPL actually spend on CSR against its 1.5% commitment?",
+  [
+   "with actual spending exceeding Rs 3 billion"
+  ],
+  "financial"
+ ],
+ [
+  "2024_p056_c04",
+  "How much CO2 does the Dhok Sultan associated gas pipeline avoid?",
+  [
+   "Associated Gas Pipeline at Dhok Sultan: Avoids 54,000 tons of CO2 equivalent emissions"
+  ],
+  "numeric"
+ ],
+ [
+  "2024_p056_c04",
+  "What emissions saving comes from the waste heat recovery unit at Adhi?",
+  [
+   "Waste Heat Recovery Unit (WHRU) at Adhi: Prevents 16,500 tons of CO2 equivalent emissions"
+  ],
+  "numeric"
+ ],
+ [
+  "2024_p060_c03",
+  "Which environmental studies are done before starting new projects?",
+  [
+   "Initial Environment Examination (IEE) and Environment Impact Assessment (EIA) studies are undertaken prior to initiating new projects"
+  ],
+  "policy"
+ ],
+ [
+  "2024_p066_c01",
+  "Why are exploration activities in Yemen suspended?",
+  [
+   "there is a force majeure in Yemen due to political instability and security reasons"
+  ],
+  "risk"
+ ],
+ [
+  "2024_p072_c02",
+  "How does PPL define 2P undeveloped reserves?",
+  [
+   "the Company defines 2P undeveloped reserves as those quantities that are expected to be recovered through future significant investments"
+  ],
+  "definition"
+ ],
+ [
+  "2024_p075_c04",
+  "Who chaired the Board Audit Committee?",
+  [
+   "Audit Committee Six Mr. Aftab Ahmad"
+  ],
+  "governance"
+ ],
+ [
+  "2024_p080_c00",
+  "What qualifications do internal audit staff hold?",
+  [
+   "Chartered Accountants, Chartered Management Accountants, Certified Internal Auditors, Certified Information System Auditors"
+  ],
+  "governance"
+ ],
+ [
+  "2024_p088_c05",
+  "What do the IAS 1 amendments on current and non-current liabilities clarify?",
+  [
+   "These amendments in the standards have been added to further clarify when a liability is classified as current"
+  ],
+  "accounting"
+ ],
+ [
+  "2024_p090_c02",
+  "What probability is required for proved reserves under probabilistic estimation?",
+  [
+   "there should be at least a 90% probability that the quantities actually recovered will equal or exceed the estimate"
+  ],
+  "definition"
+ ],
+ [
+  "2024_p091_c06",
+  "How is a lease liability initially measured?",
+  [
+   "The lease liability is initially measured at the present value of the lease payments that are not paid at the commencement date"
+  ],
+  "accounting"
+ ],
+ [
+  "2024_p093_c02",
+  "Can goodwill impairment losses be reversed later?",
+  [
+   "Impairment losses relating to goodwill are not reversed in future periods"
+  ],
+  "accounting"
+ ],
+ [
+  "2024_p094_c06",
+  "How is the fair value of actively traded financial instruments determined?",
+  [
+   "determined with reference to quoted market bid prices at the close of business"
+  ],
+  "accounting"
+ ],
+ [
+  "2024_p096_c03",
+  "What makes an arrangement a joint arrangement?",
+  [
+   "Joint arrangements are arrangements in which the Company has contractually agreed sharing of control"
+  ],
+  "definition"
+ ],
+ [
+  "2024_p100_c00",
+  "What percentage of the associate PIOL does PPL hold?",
+  [
+   "Company's percentage shareholding in the associate 25% 25%"
+  ],
+  "numeric"
+ ],
+ [
+  "2024_p105_c02",
+  "How much did SRB order PPL to deposit into the SWWF account for FY2022?",
+  [
+   "requiring the Company to deposit Rs 2,061 million in SWWF account for the year ended June 30, 2022"
+  ],
+  "legal"
+ ],
+ [
+  "2024_p106_c06",
+  "What is the total value of suits filed against the company in Pakistani courts?",
+  [
+   "suits filed against it in various courts of Pakistan for sums aggregating Rs 2,978.511 million"
+  ],
+  "legal"
+ ],
+ [
+  "2024_p112_c03",
+  "How is market risk defined in the financial risk note?",
+  [
+   "Market risk is the risk that the fair value of future cash flows of a financial instrument will fluctuate"
+  ],
+  "definition"
+ ],
+ [
+  "2024_p115_c00",
+  "How much crude oil and condensate did PPL sell to PARCO?",
+  [
+   "Sales of crude oil / condensate to PARCO 7,333,463"
+  ],
+  "financial"
+ ],
+ [
+  "2024_p123_c06",
+  "What is the functional currency of PPL's foreign subsidiaries?",
+  [
+   "the functional currency of other subsidiaries is US Dollar"
+  ],
+  "accounting"
+ ],
+ [
+  "2024_p131_c06",
+  "When is revenue from selling hydrocarbons recognised?",
+  [
+   "Revenue from sale of hydrocarbons, barytes and iron ore (the Products) is recognised when the Group satisfies a performance obligation"
+  ],
+  "accounting"
+ ],
+ [
+  "2024_p135_c04",
+  "What interest rate range applies to employee loans?",
+  [
+   "The loans carry interest rate ranging from 1% to 10%"
+  ],
+  "hr"
+ ],
+ [
+  "2024_p138_c03",
+  "How large is the insurance reserve?",
+  [
+   "Insurance reserve - note 19.3 34,021,894"
+  ],
+  "financial"
+ ],
+ [
+  "2024_p141_c10",
+  "What guarantee did PPL give ADNOC for PIOL's obligations?",
+  [
+   "parent company guarantee (corporate guarantee) on a joint and several basis to ADNOC"
+  ],
+  "legal"
+ ],
+ [
+  "2024_p149_c04",
+  "What was diluted earnings per share in 2024?",
+  [
+   "Diluted earnings per share (Rs) 42.44 35.73"
+  ],
+  "financial"
+ ],
+ [
+  "2024_p175_c00",
+  "When was the 73rd Annual General Meeting held?",
+  [
+   "73rd Annual General Meeting of the Company will be held on Friday, 25th October, 2024"
+  ],
+  "event"
+ ]
+]

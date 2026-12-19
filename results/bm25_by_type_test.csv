@@ -1,0 +1,15 @@
+type,MRR@10,count
+accounting,0.816,17
+definition,0.75,6
+entity,0.855,14
+event,0.5,2
+financial,0.623,22
+governance,0.75,10
+hr,1.0,3
+legal,0.69,5
+numeric,0.774,20
+operations,0.593,12
+policy,0.852,9
+risk,0.833,3
+strategy,0.867,5
+technology,0.75,2
