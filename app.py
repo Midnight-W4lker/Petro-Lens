@@ -169,6 +169,50 @@ QUANT = re.compile(r"\b(how (much|many|long|big|large)|what (was|is|were|are) th
 HAS_NUM = re.compile(r"\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|twenty|thirty|forty|fifty|hundred|thousand|million|billion|half|double|twice)\b", re.I)
 
 
+CHART = re.compile(r"([A-Z][A-Z0-9 &/\-\.,']{3,60}?)\s*\(([^)]{1,25})\)\s*((?:20\d\d-\d\d\s+){4,6})((?:\(?-?\d[\d,\.]*\)?%?\s+){4,6})")
+STOPQ = {"what", "was", "the", "how", "much", "many", "did", "ppl", "make", "made", "overall", "in", "of", "for", "is", "a", "total"}
+
+
+def _chart_facts():
+    """Year-by-year charts in the reports (e.g. 'PROFIT AFTER TAX (Rs. BILLION) 2019-20 ... 2024-25 50 ... 92'),
+    parsed once into label -> {year: value}."""
+    facts = []
+    for c in CHUNKS:
+        for m in CHART.finditer(c["text"] + " "):
+            words = [w for w in m.group(1).split() if w.isalpha()]
+            label = " ".join(words[-3:])
+            years, vals = m.group(3).split(), m.group(4).split()
+            if label and len(years) == len(vals) and not re.search(r"MILLION|BILLION|\bRS\b|OTHERS", label):
+                facts.append({"label": label, "unit": m.group(2).strip(), "series": dict(zip(years, vals)), "chunk": c})
+    return facts
+
+
+FACTS = _chart_facts()
+
+
+def chart_answer(query, years):
+    q = set(re.findall(r"[a-z]+", query.lower())) - STOPQ
+    best = None
+    for f in FACTS:
+        lw = set(f["label"].lower().split())
+        hit = len(q & lw)
+        if hit and f["chunk"]["year"] in years and (best is None or hit > best[0]):
+            best = (hit, f)
+    if not best:
+        return None
+    f = best[1]
+    m = re.search(r"(20\d\d)", query)
+    ys = list(f["series"])
+    year = next((y for y in ys if m and y.endswith(m.group(1)[2:])), ys[-1])
+    val, unit = f["series"][year], f["unit"]
+    unit_txt = unit.lower().replace("rs.", "Rs").replace("rs ", "Rs ")
+    series = " · ".join(f"{y}: {v}" for y, v in f["series"].items())
+    c = f["chunk"]
+    return (f"#### 💬 Answer: {val} ({unit_txt}) in {year}\n\n"
+            f"> {f['label'].title()} ({unit}), year by year: {series}\n\n"
+            f"<small>Source: PPL Annual Report FY{c['year']}, page {c['page']} · read from the report's year-by-year chart</small>")
+
+
 def spans(question, context, max_len=40, k=20):
     """Candidate answer spans in one passage, best first: (score_vs_no_answer, start_char, end_char)."""
     import torch
@@ -219,7 +263,11 @@ def read_answer(query, idx):
     pool.sort(key=lambda x: -x["score"])
     best = pool[0]
     if quant:
-        numeric = [x for x in pool if HAS_NUM.search(x["answer"]) and x["raw"] >= 0.02]
+        many = bool(re.search(r"\bhow many\b", query, re.I))
+        unit = re.compile(r"\b(rs|pkr|usd|us\$|billion|million|%|percent|bbl|mmscfd|boe|tonnes)\b|%", re.I)
+        numeric = [x for x in pool if x["raw"] >= 0.02 and len(x["answer"].split()) <= 10
+                   and (HAS_NUM.search(x["answer"]) if many else re.search(r"\d", x["answer"]))]
+        numeric.sort(key=lambda x: -(x["score"] + (0.15 if unit.search(x["answer"]) else 0)))
         if numeric:
             best = numeric[0]
     if best["raw"] < 0.02 or not best["answer"]:
@@ -235,7 +283,7 @@ def read_answer(query, idx):
     others = []
     if quant:
         for x in pool:
-            if x is best or not HAS_NUM.search(x["answer"]) or x["raw"] < 0.02:
+            if x is best or not re.search(r"\d", x["answer"]) or x["raw"] < 0.02 or len(x["answer"].split()) > 10:
                 continue
             tag = f"{x['answer']} (FY{x['chunk']['year']} p.{x['chunk']['page']})"
             if x["answer"] != best["answer"] and tag not in others:
@@ -338,7 +386,8 @@ def search(query, picked, years, use_fusion, use_rerank, top_k, use_ft=True):
             idx, scores, label = cand[:top_k], sims[cand[:top_k]], "cosine"
         how = ("BM25 + dense fused (RRF)" if use_fusion else "dense only") + (", top 20 reranked" if use_rerank else "")
         try:
-            answer = read_answer(query, idx)
+            chart = chart_answer(query, [int(y) for y in (years or YEARS)]) if QUANT.search(query) else None
+            answer = chart or read_answer(query, idx)
         except Exception as e:  # noqa: BLE001
             answer = f"#### 💬 Answer\n\nThe answer reader could not run ({type(e).__name__}: {e})."
         right = (f"#### PetroLens · neural\n\n<small>{how} · {time.time() - t:.1f}s · {tag(bi)}"
