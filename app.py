@@ -52,6 +52,7 @@ from pplret.retrievers import BM25Retriever, rrf_fuse, tokenize  # noqa: E402
 
 BASE_BI = "BAAI/bge-base-en-v1.5"
 BASE_CE = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+READER = "deepset/roberta-base-squad2"   # extractive QA: reads the top passages and pulls out the answer span
 FT_BI, FT_CE = ROOT / "models" / "bge-ppl", ROOT / "models" / "reranker-ppl"
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 YEARS = [2022, 2023, 2024, 2025]
@@ -139,10 +140,43 @@ def rerank_scores(name, query, texts):
     return logits[:, 0].numpy() if logits.shape[-1] == 1 else logits.softmax(-1)[:, 1].numpy()
 
 
+_QA = {}
+
+
+def reader():
+    with _lock:
+        if "qa" not in _QA:
+            from transformers import pipeline
+            _QA["qa"] = pipeline("question-answering", model=READER, tokenizer=READER, device=-1)
+    return _QA["qa"]
+
+
+def read_answer(query, idx):
+    """Run the reader over the top 3 retrieved passages; keep the most confident span."""
+    qa = reader()
+    best = None
+    for rank, i in enumerate(idx[:3], 1):
+        c = CHUNKS[i]
+        out = qa(question=query, context=c["text"], handle_impossible_answer=True, max_answer_len=40)
+        if out["answer"].strip() and (best is None or out["score"] > best["score"]):
+            best = {**out, "rank": rank, "chunk": c}
+    if not best or best["score"] < 0.05:
+        return "#### 💬 Answer\n\nNo confident answer in the top passages; read the passages below."
+    c = best["chunk"]
+    t = c["text"]
+    s0, e0 = best["start"], best["end"]
+    a, b = max(0, t.rfind(". ", 0, s0) + 2 if t.rfind(". ", 0, s0) >= 0 else 0), t.find(". ", e0)
+    sentence = t[a:(b + 1 if b > 0 else len(t))].strip()
+    sentence = sentence.replace(t[s0:e0], f"**{t[s0:e0]}**", 1)
+    return (f"#### 💬 Answer: {best['answer'].strip()}\n\n> {sentence}\n\n"
+            f"<small>Source: PPL Annual Report FY{c['year']}, page {c['page']} · passage #{best['rank']} · "
+            f"reader confidence {best['score']:.2f} ({READER.split('/')[-1]})</small>")
+
+
 def _warm():
     try:
         bi, ce = current_models()
-        load(bi, "bi"), load(ce, "ce")
+        load(bi, "bi"), load(ce, "ce"), reader()
     except Exception as e:  # noqa: BLE001
         print("warm-up skipped:", e)
 
@@ -174,7 +208,7 @@ def search(query, picked, years, use_fusion, use_rerank, top_k, use_ft=True):
     if q and query == q["question"]:
         gold, expected = set(q["relevant"]), "**Expected answer:** " + q["answers"][0]
     if not query:
-        return "", "Type a question or pick a labelled one.", ""
+        return "", "", "Type a question or pick a labelled one.", ""
     allowed = np.isin(YEAR_ARR, [int(y) for y in (years or YEARS)])
     top_k = int(top_k)
 
@@ -206,11 +240,16 @@ def search(query, picked, years, use_fusion, use_rerank, top_k, use_ft=True):
         else:
             idx, scores, label = cand[:top_k], sims[cand[:top_k]], "cosine"
         how = ("BM25 + dense fused (RRF)" if use_fusion else "dense only") + (", top 20 reranked" if use_rerank else "")
+        try:
+            answer = read_answer(query, idx)
+        except Exception as e:  # noqa: BLE001
+            answer = f"#### 💬 Answer\n\nThe answer reader could not run ({type(e).__name__}: {e})."
         right = (f"#### PetroLens · neural\n\n<small>{how} · {time.time() - t:.1f}s · {tag(bi)}"
                  f"{' + ' + tag(ce) if use_rerank else ''}</small>\n\n" + render(idx, scores, label, query, gold))
     except Exception as e:  # noqa: BLE001
         right = f"#### PetroLens · neural\n\nThe neural models could not load ({type(e).__name__}: {e})."
-    return expected, left, right
+        answer = ""
+    return answer, expected, left, right
 
 
 def pick(label):
@@ -305,11 +344,13 @@ CSS = """
 #hero h1 {color:#fff; margin:0; font-size:2.2em} #hero p {color:#CFE3E8; margin:4px 0 0}
 #hero .chip {display:inline-block; background:#1B7F8C; color:#fff; border-radius:999px; padding:2px 12px; margin:10px 6px 0 0; font-size:.85em}
 #hero .chip.a {background:#F2A33A; color:#0B2B3A}
+#answer {background:#FFF6E8; border:1px solid #F2A33A; border-radius:12px; padding:6px 16px}
+#answer:empty {display:none}
 """
 
 HERO = """<div id="hero"><h1>PetroLens</h1>
 <p>Domain-adapted neural search over Pakistan Petroleum Limited annual reports (FY2022–FY2025) · MGT488 Advanced Deep Learning, COMSATS</p>
-<span class="chip">BM25</span><span class="chip">bge-base bi-encoder</span><span class="chip">RRF fusion</span><span class="chip a">MiniLM cross-encoder</span>
+<span class="chip">BM25</span><span class="chip">bge-base bi-encoder</span><span class="chip">RRF fusion</span><span class="chip a">MiniLM cross-encoder</span><span class="chip">RoBERTa answer reader</span>
 <p style="margin-top:10px;font-size:.85em">3,120 chunks · 200 words, 40 overlap · 166 labelled questions · Muhammad Ali Abid · Zakariya Adil · Zaryab Noor</p></div>"""
 
 THEME = gr.themes.Soft(primary_hue="teal", secondary_hue="amber")
@@ -329,6 +370,7 @@ with gr.Blocks(title="PetroLens", **({} if GR6 else STYLE)) as demo:
             use_rerank = gr.Checkbox(True, label="Cross-encoder rerank")
             top_k = gr.Slider(3, 10, value=5, step=1, label="Results shown")
     btn = gr.Button("Search", variant="primary")
+    answer = gr.Markdown(elem_id="answer")
     expected = gr.Markdown()
     with gr.Row(equal_height=False):
         left = gr.Markdown()
@@ -337,9 +379,9 @@ with gr.Blocks(title="PetroLens", **({} if GR6 else STYLE)) as demo:
                 "Code and data: github.com/Midnight-W4lker/Petro-Lens</small>")
 
     inputs = [query, picked, years, use_fusion, use_rerank, top_k, use_ft]
-    picked.change(pick, picked, query).then(search, inputs, [expected, left, right])
-    btn.click(search, inputs, [expected, left, right], api_name="search")
-    query.submit(search, inputs, [expected, left, right])
+    picked.change(pick, picked, query).then(search, inputs, [answer, expected, left, right])
+    btn.click(search, inputs, [answer, expected, left, right], api_name="search")
+    query.submit(search, inputs, [answer, expected, left, right])
 
     lab_in, lab_out = gr.Textbox(visible=False), gr.Textbox(visible=False)
     gr.Button(visible=False).click(lab, lab_in, lab_out, api_name="lab")
