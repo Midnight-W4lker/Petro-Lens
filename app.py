@@ -225,6 +225,28 @@ def _warm():
 threading.Thread(target=_warm, daemon=True).start()
 
 
+def _auto_finetune():
+    """After a restart the Space disk is empty, so re-run the same short fine-tuning (about 3 minutes on CPU)
+    and build the fine-tuned corpus embeddings. Until it finishes, searches use the pre-trained models."""
+    time.sleep(20)
+    try:
+        if not has_weights(FT_BI):
+            print("auto fine-tune: bi-encoder", flush=True)
+            print(lab("bi 2e-5 1 1 320 128")[:300], flush=True)
+        if not has_weights(FT_CE):
+            print("auto fine-tune: reranker", flush=True)
+            print(lab("ce 2e-5 1 200 256")[:300], flush=True)
+        if has_weights(FT_BI):
+            corpus_embeddings(str(FT_BI))
+            print("auto fine-tune: done, fine-tuned models active", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print("auto fine-tune failed:", e, flush=True)
+
+
+if os.environ.get("SPACE_ID") and os.environ.get("PETROLENS_AUTOTRAIN", "1") == "1":
+    threading.Thread(target=_auto_finetune, daemon=True).start()
+
+
 # ---------------- search ----------------
 def render(idx, scores, label, query, gold):
     terms = {w for w in tokenize(query) if len(w) > 3}
@@ -418,8 +440,11 @@ CSS = """
 #hero h1 {color:#fff; margin:0; font-size:2.2em} #hero p {color:#CFE3E8; margin:4px 0 0}
 #hero .chip {display:inline-block; background:#1B7F8C; color:#fff; border-radius:999px; padding:2px 12px; margin:10px 6px 0 0; font-size:.85em}
 #hero .chip.a {background:#F2A33A; color:#0B2B3A}
-#answer {background:#FFF6E8; border:1px solid #F2A33A; border-radius:12px; padding:6px 16px}
-#answer:empty {display:none}
+#answer {background:#0B2B3A !important; border:2px solid #F2A33A; border-radius:12px; padding:8px 18px}
+#answer, #answer * {color:#F4F7F8 !important}
+#answer h4, #answer strong {color:#F2A33A !important}
+#answer blockquote {border-left:3px solid #F2A33A !important; background:transparent !important}
+#answer small {color:#BFCAD6 !important}
 """
 
 HERO = """<div id="hero"><h1>PetroLens</h1>
