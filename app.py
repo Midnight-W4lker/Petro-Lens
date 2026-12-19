@@ -118,16 +118,22 @@ def emb_path(name):
 
 
 def corpus_embeddings(name):
+    """Embeddings of all 3,120 chunks for model `name`: shipped file -> disk cache -> computed once."""
     p = emb_path(name)
     if p.exists():
-        return np.load(p)
+        return np.load(p).astype(np.float32)
     texts = [c["text"] for c in CHUNKS]
+    t = time.time()
     try:
         emb = encode_gpu(name, texts)
-    except Exception:  # noqa: BLE001  (no GPU quota, or not on ZeroGPU)
+        how = "GPU"
+    except Exception as e:  # noqa: BLE001  (no GPU quota, or not on ZeroGPU)
+        print("GPU encode failed, using CPU:", type(e).__name__, e, flush=True)
         emb = encode(name, texts)
+        how = "CPU"
+    print(f"embedded {len(texts)} chunks with {name} on {how} in {time.time() - t:.0f}s", flush=True)
     p.parent.mkdir(exist_ok=True)
-    np.save(p, emb)
+    np.save(p, emb.astype(np.float16))
     return emb
 
 
@@ -146,21 +152,50 @@ _QA = {}
 def reader():
     with _lock:
         if "qa" not in _QA:
-            from transformers import pipeline
-            _QA["qa"] = pipeline("question-answering", model=READER, tokenizer=READER, device=-1)
+            from transformers import AutoModelForQuestionAnswering, AutoTokenizer
+            _QA["qa"] = (AutoTokenizer.from_pretrained(READER), AutoModelForQuestionAnswering.from_pretrained(READER).eval())
     return _QA["qa"]
+
+
+def extract(question, context, max_len=40):
+    """Best answer span in one passage: argmax of start_logit + end_logit over valid spans.
+    Score = softmax probability of that span vs. all spans incl. 'no answer' ([CLS])."""
+    import torch
+    tok, model = reader()
+    enc = tok(question, context, truncation="only_second", max_length=384, return_offsets_mapping=True,
+              return_tensors="pt")
+    offsets = enc.pop("offset_mapping")[0].tolist()
+    seq = enc.sequence_ids(0)
+    with torch.no_grad():
+        out = model(**enc)
+    st, en = out.start_logits[0], out.end_logits[0]
+    ctx = [i for i, sid in enumerate(seq) if sid == 1]
+    if not ctx:
+        return {"answer": "", "score": 0.0, "start": 0, "end": 0}
+    top_s = sorted(ctx, key=lambda i: -st[i].item())[:20]
+    top_e = sorted(ctx, key=lambda i: -en[i].item())[:20]
+    best, best_val = None, -1e9
+    for i in top_s:
+        for j in top_e:
+            if i <= j < i + max_len and st[i] + en[j] > best_val:
+                best, best_val = (i, j), (st[i] + en[j]).item()
+    null = (st[0] + en[0]).item()
+    if best is None:
+        return {"answer": "", "score": 0.0, "start": 0, "end": 0}
+    score = float(torch.sigmoid(torch.tensor(best_val - null)))   # confidence vs. 'no answer'
+    a, b = offsets[best[0]][0], offsets[best[1]][1]
+    return {"answer": context[a:b], "score": score, "start": a, "end": b}
 
 
 def read_answer(query, idx):
     """Run the reader over the top 3 retrieved passages; keep the most confident span."""
-    qa = reader()
     best = None
     for rank, i in enumerate(idx[:3], 1):
         c = CHUNKS[i]
-        out = qa(question=query, context=c["text"], handle_impossible_answer=True, max_answer_len=40)
+        out = extract(query, c["text"])
         if out["answer"].strip() and (best is None or out["score"] > best["score"]):
             best = {**out, "rank": rank, "chunk": c}
-    if not best or best["score"] < 0.05:
+    if not best or best["score"] < 0.2:
         return "#### 💬 Answer\n\nNo confident answer in the top passages; read the passages below."
     c = best["chunk"]
     t = c["text"]
@@ -325,6 +360,12 @@ def lab(cmd):
             res = _summ(_bi(float(parts[1]), int(parts[2]), 0, ROOT / "models" / "bge-ppl-hn0"))
         elif parts[0] == "ce":
             res = _summ(_ce(float(parts[1]), int(parts[2])))
+        elif parts[0] == "embed":          # build (or load) the corpus embeddings and return them for shipping
+            import base64
+            bi, _ = current_models(parts[1:2] != ["base"])
+            emb = corpus_embeddings(bi).astype(np.float16)
+            p = emb_path(bi)
+            res = {"file": f".cache/{p.name}", "shape": list(emb.shape), "b64": base64.b64encode(p.read_bytes()).decode()}
         elif parts[0] == "test":
             res = _test()
             (RESULTS / "final_test.json").parent.mkdir(parents=True, exist_ok=True)
