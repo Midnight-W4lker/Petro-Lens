@@ -122,6 +122,10 @@ def emb_path(name):
 def corpus_embeddings(name):
     """Embeddings of all 3,120 chunks for model `name`: shipped file -> disk cache -> computed once."""
     p = emb_path(name)
+    shipped = p.with_suffix(".npy.b64")         # committed to the Space as text (HF rejects plain binary files)
+    if not p.exists() and shipped.exists():
+        import base64
+        p.write_bytes(base64.b64decode(shipped.read_text()))
     if p.exists():
         return np.load(p).astype(np.float32)
     texts = [c["text"] for c in CHUNKS]
