@@ -3,101 +3,98 @@
 Pipeline on the right, as in the report:
   BM25 + bge-base dense retriever -> reciprocal rank fusion -> MiniLM cross-encoder rerank
 
-Runs locally from the repo (python app.py) or as a Hugging Face Space. On the Space,
-the corpus and labelled questions are downloaded from the GitHub repo.
-Fine-tuned checkpoints: set PETROLENS_BI / PETROLENS_CE to a local folder or Hub id.
+Runs locally from the repo (python app.py) or as a Hugging Face Space. On the Space the
+repo's code (src/pplret) and processed data are downloaded from GitHub. Fine-tuning and the
+test evaluation run the repo's own training/evaluation code (pplret.train_biencoder,
+pplret.train_reranker, pplret.evaluate) through the hidden `lab` API endpoint; the trained
+models land in models/ and the search box uses them automatically once they exist.
 """
 import json
 import os
 import re
+import sys
 import threading
 import time
+import traceback
 import urllib.request
 from pathlib import Path
 
 import gradio as gr
 import numpy as np
-from rank_bm25 import BM25Okapi
 
 try:  # ZeroGPU on Hugging Face; a no-op decorator everywhere else
     import spaces
-    GPU = spaces.GPU(duration=120)
+
+    def GPU(duration):
+        return spaces.GPU(duration=duration)
 except Exception:  # noqa: BLE001
-    spaces = None
-    GPU = lambda f: f  # noqa: E731
+    def GPU(duration):
+        return lambda f: f
 
 ROOT = Path(__file__).resolve().parent
 RAW = "https://raw.githubusercontent.com/Midnight-W4lker/Petro-Lens/main/"
-BI = os.environ.get("PETROLENS_BI", "BAAI/bge-base-en-v1.5")
-CE = os.environ.get("PETROLENS_CE", "cross-encoder/ms-marco-MiniLM-L-6-v2")
-QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
-YEARS = [2022, 2023, 2024, 2025]
-
-
-# ---------------- data ----------------
-def local_or_download(rel):
+REPO_FILES = [
+    "data/processed/chunks.jsonl", "data/processed/train_pairs.jsonl",
+    "data/qa/test.jsonl", "data/qa/val.jsonl",
+    *[f"src/pplret/{m}.py" for m in ("__init__", "config", "data", "metrics", "retrievers", "evaluate",
+                                     "train_biencoder", "train_reranker")],
+]
+for rel in REPO_FILES:  # fetch anything missing (on the Space; a local clone already has them)
     p = ROOT / rel
     if not p.exists():
         p.parent.mkdir(parents=True, exist_ok=True)
         urllib.request.urlretrieve(RAW + rel, p)
-    return p
+sys.path.insert(0, str(ROOT / "src"))
 
+from pplret.config import RESULTS  # noqa: E402
+from pplret.data import read_jsonl  # noqa: E402
+from pplret.retrievers import BM25Retriever, rrf_fuse, tokenize  # noqa: E402
 
-def read_jsonl(rel):
-    with open(local_or_download(rel), encoding="utf-8") as f:
-        return [json.loads(line) for line in f if line.strip()]
+BASE_BI = "BAAI/bge-base-en-v1.5"
+BASE_CE = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+FT_BI, FT_CE = ROOT / "models" / "bge-ppl", ROOT / "models" / "reranker-ppl"
+QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
+YEARS = [2022, 2023, 2024, 2025]
 
-
-CHUNKS = read_jsonl("data/processed/chunks.jsonl")
-QUESTIONS = read_jsonl("data/qa/test.jsonl") + read_jsonl("data/qa/val.jsonl")
+CHUNKS = read_jsonl(ROOT / "data/processed/chunks.jsonl")
+QUESTIONS = read_jsonl(ROOT / "data/qa/test.jsonl") + read_jsonl(ROOT / "data/qa/val.jsonl")
 ID2I = {c["chunk_id"]: i for i, c in enumerate(CHUNKS)}
 YEAR_ARR = np.array([c["year"] for c in CHUNKS])
 Q_LABELS = [f"[FY{q['year']}] {q['question']}" for q in QUESTIONS]
 Q_BY_LABEL = dict(zip(Q_LABELS, QUESTIONS))
-
-# same tokenizer as src/pplret/retrievers.py
-_TOKEN = re.compile(r"[a-z0-9]+(?:[.,][0-9]+)*")
-STOP = set("""a an the of and or to in on for by with at from as is are was were be been being this that these those it its
-into than then which who whom what when where why how our your their his her we you they he she i me my us them do does did
-has have had not no during year years company""".split())
+BM25 = BM25Retriever([c["chunk_id"] for c in CHUNKS], [c["text"] for c in CHUNKS])
 
 
-def tokenize(t):
-    return [w for w in _TOKEN.findall(t.lower()) if w not in STOP]
+def has_weights(p):
+    return p.is_dir() and (any(p.glob("*.safetensors")) or any(p.glob("*.bin")))
 
 
-BM25 = BM25Okapi([tokenize(c["text"]) for c in CHUNKS], k1=1.5, b=0.75)
+def current_models(use_ft=True):
+    bi = str(FT_BI) if use_ft and has_weights(FT_BI) else BASE_BI
+    ce = str(FT_CE) if use_ft and has_weights(FT_CE) else BASE_CE
+    return bi, ce
 
 
-def rrf(runs, c=60, k=100):
-    score = {}
-    for ranked in runs:
-        for r, d in enumerate(ranked):
-            score[d] = score.get(d, 0.0) + 1.0 / (c + r + 1)
-    return [d for d, _ in sorted(score.items(), key=lambda x: -x[1])[:k]]
+# ---------------- neural models (CPU for single queries) ----------------
+_CACHE, _lock = {}, threading.Lock()
 
 
-# ---------------- neural models ----------------
-_M = {}
-_lock = threading.Lock()
-
-
-def models():
+def load(name, kind):
+    key = (name, kind, os.path.getmtime(name) if os.path.isdir(name) else 0)
     with _lock:
-        if not _M:
-            import torch
+        if key not in _CACHE:
+            import torch  # noqa: F401
             from transformers import AutoModel, AutoModelForSequenceClassification, AutoTokenizer
-            _M["torch"] = torch
-            _M["bi_tok"] = AutoTokenizer.from_pretrained(BI)
-            _M["bi"] = AutoModel.from_pretrained(BI).eval()
-            _M["ce_tok"] = AutoTokenizer.from_pretrained(CE)
-            _M["ce"] = AutoModelForSequenceClassification.from_pretrained(CE).eval()
-    return _M
+            tok = AutoTokenizer.from_pretrained(name)
+            cls = AutoModel if kind == "bi" else AutoModelForSequenceClassification
+            _CACHE[key] = (tok, cls.from_pretrained(name).eval())
+    return _CACHE[key]
 
 
-def _encode(texts, device="cpu", batch=64):
-    m = models()
-    torch, tok, model = m["torch"], m["bi_tok"], m["bi"].to(device)
+def encode(name, texts, device="cpu", batch=64):
+    import torch
+    tok, model = load(name, "bi")
+    model.to(device)
     out = []
     with torch.no_grad():
         for i in range(0, len(texts), batch):
@@ -108,46 +105,44 @@ def _encode(texts, device="cpu", batch=64):
     return np.vstack(out)
 
 
-@GPU
-def encode_corpus_gpu(texts):
+@GPU(120)
+def encode_gpu(name, texts):
     import torch
-    return _encode(texts, "cuda" if torch.cuda.is_available() else "cpu")
+    return encode(name, texts, "cuda" if torch.cuda.is_available() else "cpu")
 
 
-EMB_PATH = ROOT / ".cache" / (re.sub(r"[^A-Za-z0-9_.-]", "_", BI) + ".npy")
+def emb_path(name):
+    tag = re.sub(r"[^A-Za-z0-9_.-]", "_", name if not os.path.isdir(name) else f"{Path(name).name}_{int(os.path.getmtime(name))}")
+    return ROOT / ".cache" / f"{tag}.npy"
 
 
-def corpus_embeddings():
-    if "emb" not in _M:
-        if EMB_PATH.exists():
-            _M["emb"] = np.load(EMB_PATH)
-        else:
-            texts = [c["text"] for c in CHUNKS]
-            try:
-                emb = encode_corpus_gpu(texts)
-            except Exception:  # noqa: BLE001  (no GPU quota or not on ZeroGPU)
-                emb = _encode(texts, "cpu")
-            EMB_PATH.parent.mkdir(exist_ok=True)
-            np.save(EMB_PATH, emb)
-            _M["emb"] = emb
-    return _M["emb"]
+def corpus_embeddings(name):
+    p = emb_path(name)
+    if p.exists():
+        return np.load(p)
+    texts = [c["text"] for c in CHUNKS]
+    try:
+        emb = encode_gpu(name, texts)
+    except Exception:  # noqa: BLE001  (no GPU quota, or not on ZeroGPU)
+        emb = encode(name, texts)
+    p.parent.mkdir(exist_ok=True)
+    np.save(p, emb)
+    return emb
 
 
-def rerank_scores(query, texts):
-    m = models()
-    torch = m["torch"]
+def rerank_scores(name, query, texts):
+    import torch
+    tok, model = load(name, "ce")
     with torch.no_grad():
-        b = m["ce_tok"]([query] * len(texts), texts, padding=True, truncation=True, max_length=384, return_tensors="pt")
-        logits = m["ce"](**b).logits
+        b = tok([query] * len(texts), texts, padding=True, truncation=True, max_length=384, return_tensors="pt")
+        logits = model(**b).logits
     return logits[:, 0].numpy() if logits.shape[-1] == 1 else logits.softmax(-1)[:, 1].numpy()
 
 
-# warm up in the background so the first search is quick
 def _warm():
     try:
-        models()
-        if EMB_PATH.exists():
-            corpus_embeddings()
+        bi, ce = current_models()
+        load(bi, "bi"), load(ce, "ce")
     except Exception as e:  # noqa: BLE001
         print("warm-up skipped:", e)
 
@@ -155,7 +150,7 @@ def _warm():
 threading.Thread(target=_warm, daemon=True).start()
 
 
-# ---------------- rendering ----------------
+# ---------------- search ----------------
 def render(idx, scores, label, query, gold):
     terms = {w for w in tokenize(query) if len(w) > 3}
     lines = []
@@ -172,7 +167,7 @@ def render(idx, scores, label, query, gold):
     return "\n".join(lines)
 
 
-def search(query, picked, years, use_fusion, use_rerank, top_k):
+def search(query, picked, years, use_fusion, use_rerank, top_k, use_ft=True):
     query = (query or "").strip()
     gold, expected = set(), ""
     q = Q_BY_LABEL.get(picked)
@@ -180,37 +175,39 @@ def search(query, picked, years, use_fusion, use_rerank, top_k):
         gold, expected = set(q["relevant"]), "**Expected answer:** " + q["answers"][0]
     if not query:
         return "", "Type a question or pick a labelled one.", ""
-    years = [int(y) for y in (years or YEARS)]
-    allowed = np.isin(YEAR_ARR, years)
+    allowed = np.isin(YEAR_ARR, [int(y) for y in (years or YEARS)])
     top_k = int(top_k)
 
-    s = BM25.get_scores(tokenize(query))
+    s = BM25.scores(query)
     s[~allowed] = -np.inf
     bm_rank = np.argsort(-s)
     left = "#### BM25 · keyword baseline\n\n" + render(bm_rank[:top_k], s[bm_rank[:top_k]], "BM25", query, gold)
 
+    bi, ce = current_models(use_ft)
+    tag = lambda n: ("fine-tuned " + Path(n).name) if os.path.isdir(n) else n.split("/")[-1]  # noqa: E731
     try:
         t = time.time()
-        emb = corpus_embeddings()
-        qv = _encode([QUERY_PREFIX + query])[0]
+        emb = corpus_embeddings(bi)
+        qv = encode(bi, [QUERY_PREFIX + query])[0]
         sims = emb @ qv
         sims[~allowed] = -np.inf
         dense_rank = np.argsort(-sims)
         if use_fusion:
-            ids = rrf([[CHUNKS[i]["chunk_id"] for i in bm_rank[:100]], [CHUNKS[i]["chunk_id"] for i in dense_rank[:100]]])
+            ids = rrf_fuse([[[CHUNKS[i]["chunk_id"] for i in bm_rank[:100]]],
+                            [[CHUNKS[i]["chunk_id"] for i in dense_rank[:100]]]], k=100)[0]
             cand = np.array([ID2I[d] for d in ids])
         else:
             cand = dense_rank[:100]
         if use_rerank:
             head = cand[:20]
-            sc = rerank_scores(query, [CHUNKS[i]["text"] for i in head])
+            sc = rerank_scores(ce, query, [CHUNKS[i]["text"] for i in head])
             order = np.argsort(-sc)[:top_k]
             idx, scores, label = head[order], sc[order], "rerank"
         else:
             idx, scores, label = cand[:top_k], sims[cand[:top_k]], "cosine"
         how = ("BM25 + dense fused (RRF)" if use_fusion else "dense only") + (", top 20 reranked" if use_rerank else "")
-        right = (f"#### PetroLens · neural\n\n<small>{how} · {time.time() - t:.1f}s · "
-                 f"{BI.split('/')[-1]} + {CE.split('/')[-1]}</small>\n\n" + render(idx, scores, label, query, gold))
+        right = (f"#### PetroLens · neural\n\n<small>{how} · {time.time() - t:.1f}s · {tag(bi)}"
+                 f"{' + ' + tag(ce) if use_rerank else ''}</small>\n\n" + render(idx, scores, label, query, gold))
     except Exception as e:  # noqa: BLE001
         right = f"#### PetroLens · neural\n\nThe neural models could not load ({type(e).__name__}: {e})."
     return expected, left, right
@@ -221,6 +218,87 @@ def pick(label):
     return q["question"] if q else gr.update()
 
 
+# ---------------- experiments (hidden `lab` API) ----------------
+def _test_table():
+    """Final FY2025 test evaluation with the repo's own harness (same as scripts/04_run_baselines.py)."""
+    from pplret.evaluate import by_type, corpus_for, load_split, score
+    from pplret.retrievers import CrossEncoderReranker, DenseRetriever
+    qa = load_split("test")
+    ids, texts, _ = corpus_for("test")
+    queries = [q["question"] for q in qa]
+    runs = {"BM25": BM25Retriever(ids, texts).search(queries)}
+    zs = DenseRetriever(BASE_BI, ids, texts).search(queries)
+    runs["bge-base, as is"] = zs
+    runs["RRF(BM25 + bge as is) -> MiniLM as is"] = CrossEncoderReranker(BASE_CE, dict(zip(ids, texts))).rerank(
+        queries, rrf_fuse([runs["BM25"], zs]), top_n=20)
+    if has_weights(FT_BI):
+        ft = DenseRetriever(str(FT_BI), ids, texts).search(queries)
+        runs["bge-base, fine-tuned"] = ft
+        runs["RRF(BM25 + bge fine-tuned)"] = rrf_fuse([runs["BM25"], ft])
+        abl = ROOT / "models" / "bge-ppl-hn0"
+        if has_weights(abl):
+            runs["bge fine-tuned, no hard negatives"] = DenseRetriever(str(abl), ids, texts).search(queries)
+        if has_weights(FT_CE):
+            runs["RRF(BM25 + bge fine-tuned) -> MiniLM fine-tuned"] = CrossEncoderReranker(
+                str(FT_CE), dict(zip(ids, texts))).rerank(queries, runs["RRF(BM25 + bge fine-tuned)"], top_n=20)
+    rows, types = [], {}
+    for name, ranked in runs.items():
+        row, run = score(name, ranked, qa)
+        rows.append({k: (round(v, 4) if isinstance(v, float) else v) for k, v in row.items()})
+        types[name] = by_type(run, qa)["MRR@10"].round(3).to_dict()
+    return {"split": "test FY2025", "n_questions": len(qa), "n_chunks": len(ids), "rows": rows, "mrr_by_type": types}
+
+
+def _summ(log):
+    return {"val_by_epoch": [{k: (round(v, 4) if isinstance(v, float) else v) for k, v in e.items()} for e in log["val"]],
+            "best_val_mrr": round(log["best_val_mrr"], 4), "minutes": log["minutes"], "params": log["params"],
+            "steps": len(log["train_loss"]), "final_loss": round(log["train_loss"][-1]["loss"], 4) if log["train_loss"] else None}
+
+
+@GPU(240)
+def _bi(lr, epochs, hard_negs, out):
+    from pplret import train_biencoder
+    return train_biencoder.main(["--model", BASE_BI, "--out", str(out), "--epochs", str(epochs), "--lr", str(lr),
+                                 "--hard-negs", str(hard_negs), "--batch", "32", "--max-len", "256",
+                                 "--run-name", Path(out).name, "--log-every", "20"])
+
+
+@GPU(240)
+def _ce(lr, epochs):
+    from pplret import train_reranker
+    return train_reranker.main(["--model", BASE_CE, "--out", str(FT_CE), "--epochs", str(epochs), "--lr", str(lr),
+                                "--negs", "3", "--batch", "16", "--run-name", "reranker-ppl", "--log-every", "50"])
+
+
+@GPU(180)
+def _test():
+    return _test_table()
+
+
+def lab(cmd):
+    """cmd examples: 'bi 2e-5 2 1' (lr epochs hard_negs), 'bi_hn0 2e-5 2', 'ce 2e-5 2', 'test', 'status'."""
+    try:
+        parts = (cmd or "status").split()
+        if parts[0] == "bi":
+            lr, ep, hn = float(parts[1]), int(parts[2]), int(parts[3])
+            res = _summ(_bi(lr, ep, hn, FT_BI))
+        elif parts[0] == "bi_hn0":
+            res = _summ(_bi(float(parts[1]), int(parts[2]), 0, ROOT / "models" / "bge-ppl-hn0"))
+        elif parts[0] == "ce":
+            res = _summ(_ce(float(parts[1]), int(parts[2])))
+        elif parts[0] == "test":
+            res = _test()
+            (RESULTS / "final_test.json").parent.mkdir(parents=True, exist_ok=True)
+            json.dump(res, open(RESULTS / "final_test.json", "w"), indent=1)
+        else:
+            res = {"fine_tuned_bi": has_weights(FT_BI), "fine_tuned_ce": has_weights(FT_CE),
+                   "logs": sorted(p.name for p in (RESULTS / "train_logs").glob("*.json")) if (RESULTS / "train_logs").exists() else []}
+        return json.dumps({"cmd": cmd, "ok": True, "result": res})
+    except Exception as e:  # noqa: BLE001
+        return json.dumps({"cmd": cmd, "ok": False, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc()[-2000:]})
+
+
+# ---------------- UI ----------------
 CSS = """
 .gradio-container {max-width: 1400px !important}
 #hero {background: linear-gradient(120deg,#061A24,#0B2B3A 60%,#123F52); border-radius: 16px; padding: 22px 28px; color: #fff}
@@ -246,6 +324,7 @@ with gr.Blocks(title="PetroLens", **({} if GR6 else STYLE)) as demo:
             query = gr.Textbox(label="…or ask your own question", placeholder="e.g. How much did PPL earn after tax in FY2025?", lines=1)
         with gr.Column(scale=1):
             years = gr.CheckboxGroup([str(y) for y in YEARS], value=["2025"], label="Report years")
+            use_ft = gr.Checkbox(True, label="Use fine-tuned models (when trained)")
             use_fusion = gr.Checkbox(True, label="Fuse with BM25 (RRF)")
             use_rerank = gr.Checkbox(True, label="Cross-encoder rerank")
             top_k = gr.Slider(3, 10, value=5, step=1, label="Results shown")
@@ -254,13 +333,16 @@ with gr.Blocks(title="PetroLens", **({} if GR6 else STYLE)) as demo:
     with gr.Row(equal_height=False):
         left = gr.Markdown()
         right = gr.Markdown()
-    gr.Markdown("<small>The first neural search embeds all 3,120 chunks once (a few seconds on GPU, a few minutes on CPU); after that searches are instant. "
+    gr.Markdown("<small>The first neural search embeds all 3,120 chunks once; after that searches are instant. "
                 "Code and data: github.com/Midnight-W4lker/Petro-Lens</small>")
 
-    inputs = [query, picked, years, use_fusion, use_rerank, top_k]
+    inputs = [query, picked, years, use_fusion, use_rerank, top_k, use_ft]
     picked.change(pick, picked, query).then(search, inputs, [expected, left, right])
-    btn.click(search, inputs, [expected, left, right])
+    btn.click(search, inputs, [expected, left, right], api_name="search")
     query.submit(search, inputs, [expected, left, right])
+
+    lab_in, lab_out = gr.Textbox(visible=False), gr.Textbox(visible=False)
+    gr.Button(visible=False).click(lab, lab_in, lab_out, api_name="lab")
 
 if __name__ == "__main__":
     demo.launch(**(STYLE if GR6 else {}))
